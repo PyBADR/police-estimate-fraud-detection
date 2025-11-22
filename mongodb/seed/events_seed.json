@@ -1,0 +1,3 @@
+{"claim_id":"C-20001","event":"upload_report","ts":{"$date":"2025-11-19T21:00:00Z"}}
+{"claim_id":"C-20001","event":"upload_estimate","ts":{"$date":"2025-11-20T08:15:10Z"}}
+{"claim_id":"C-20002","event":"upload_report","ts":{"$date":"2025-11-18T16:20:00Z"}}

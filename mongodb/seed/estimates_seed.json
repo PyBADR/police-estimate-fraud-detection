@@ -1,0 +1,2 @@
+{"claim_id":"C-20001","estimate_ts":{"$date":"2025-11-20T08:15:00Z"},"garage_id":"G-ALFA-019","items":[{"part":"front_bumper","operation":"replace","qty":1,"unit_price":600.0,"subtotal":600.0},{"part":"tail_light_left","operation":"replace","qty":1,"unit_price":220.0,"subtotal":220.0}],"total_estimate":1800.0,"images_present":true}
+{"claim_id":"C-20002","estimate_ts":{"$date":"2025-11-18T17:00:00Z"},"garage_id":"G-VISTA-044","items":[{"part":"front_bumper","operation":"paint","qty":1,"unit_price":120.0,"subtotal":120.0}],"total_estimate":120.0,"images_present":false}

@@ -1,0 +1,221 @@
+{
+  "name": "PoliceReport-Estimate Fraud Scoring — v20251122",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "fraud/score",
+        "options": {},
+        "httpMethod": "POST"
+      },
+      "id": "webhook-fraud-score",
+      "name": "Webhook - Fraud Score",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "find",
+        "collection": "claims",
+        "query": "={{ { \"claim_id\": $json.claim_id } }}",
+        "options": {}
+      },
+      "id": "mongodb-find-claim",
+      "name": "MongoDB - Find Claim",
+      "type": "n8n-nodes-base.mongodb",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "1",
+          "name": "MongoDB - Insurance Lab"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract threshold from request or use default\nconst minScore = $json.min_score ?? 0.7;\nconst claimId = $json.claim_id;\n\n// Process each claim result\nreturn items.map(item => {\n  const claim = item.json;\n  const suspicionScore = claim.suspicion_score || 0;\n  const flagForReview = suspicionScore >= minScore;\n  \n  return {\n    json: {\n      claim_id: claimId,\n      suspicion_score: suspicionScore,\n      threshold_used: minScore,\n      flag_for_review: flagForReview,\n      risk_level: suspicionScore < 0.3 ? 'LOW' : \n                  suspicionScore < 0.5 ? 'MEDIUM' : \n                  suspicionScore < 0.7 ? 'HIGH' : 'CRITICAL',\n      status: claim.status || 'unknown',\n      claimed_amount: claim.claimed_amount,\n      policy_id: claim.policy_id,\n      processed_at: new Date().toISOString(),\n      action_required: flagForReview ? 'MANUAL_REVIEW' : 'AUTO_APPROVE'\n    }\n  };\n});"
+      },
+      "id": "function-process-score",
+      "name": "Function - Process Score",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.flag_for_review}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-flag-for-review",
+      "name": "IF - Flag for Review",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "updateOne",
+        "collection": "claims",
+        "query": "={{ { \"claim_id\": $json.claim_id } }}",
+        "updateDocument": "={{ { \"$set\": { \"status\": \"review\", \"flagged_at\": new Date(), \"review_reason\": \"High suspicion score: \" + $json.suspicion_score } } }}",
+        "options": {}
+      },
+      "id": "mongodb-flag-claim",
+      "name": "MongoDB - Flag Claim",
+      "type": "n8n-nodes-base.mongodb",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        200
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "1",
+          "name": "MongoDB - Insurance Lab"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}"
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log auto-approved claim\nreturn [{\n  json: {\n    ...items[0].json,\n    action_taken: 'AUTO_APPROVED',\n    processed_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "function-auto-approve",
+      "name": "Function - Auto Approve",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "webhook-fraud-score": {
+      "main": [
+        [
+          {
+            "node": "mongodb-find-claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mongodb-find-claim": {
+      "main": [
+        [
+          {
+            "node": "function-process-score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "function-process-score": {
+      "main": [
+        [
+          {
+            "node": "if-flag-for-review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "if-flag-for-review": {
+      "main": [
+        [
+          {
+            "node": "mongodb-flag-claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "function-auto-approve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mongodb-flag-claim": {
+      "main": [
+        [
+          {
+            "node": "respond-to-webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "function-auto-approve": {
+      "main": [
+        [
+          {
+            "node": "respond-to-webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "id": "police-estimate-fraud-detection",
+  "meta": {
+    "instanceId": "fraud-detection-workflow"
+  },
+  "tags": [
+    {
+      "createdAt": "2025-11-22T23:52:00.000Z",
+      "updatedAt": "2025-11-22T23:52:00.000Z",
+      "id": "1",
+      "name": "fraud-detection"
+    },
+    {
+      "createdAt": "2025-11-22T23:52:00.000Z",
+      "updatedAt": "2025-11-22T23:52:00.000Z",
+      "id": "2",
+      "name": "smartops"
+    }
+  ]
+}

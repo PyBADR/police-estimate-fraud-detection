@@ -1,0 +1,16 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["claim_id", "incident_ts", "impact_side", "severity"],
+    "properties": {
+      "claim_id": { "bsonType": "string" },
+      "incident_ts": { "bsonType": "date" },
+      "location": { "bsonType": "string" },
+      "impact_side": { "enum": ["front","rear","left","right","unknown"] },
+      "severity": { "enum": ["minor","moderate","severe","unknown"] },
+      "narrative": { "bsonType": "string" },
+      "parts_expected": { "bsonType": "array", "items": { "bsonType": "string" } },
+      "doc_quality_score": { "bsonType": "double", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

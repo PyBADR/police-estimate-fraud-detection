@@ -1,0 +1,11 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["claim_id", "event", "ts"],
+    "properties": {
+      "claim_id": { "bsonType": "string" },
+      "event": { "bsonType": "string" },
+      "ts": { "bsonType": "date" }
+    }
+  }
+}

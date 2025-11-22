@@ -1,0 +1,27 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["claim_id", "estimate_ts", "garage_id", "items", "total_estimate"],
+    "properties": {
+      "claim_id": { "bsonType": "string" },
+      "estimate_ts": { "bsonType": "date" },
+      "garage_id": { "bsonType": "string" },
+      "items": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": ["part","operation","qty","unit_price","subtotal"],
+          "properties": {
+            "part": { "bsonType": "string" },
+            "operation": { "bsonType": "string" },
+            "qty": { "bsonType": "double", "minimum": 0 },
+            "unit_price": { "bsonType": "double", "minimum": 0 },
+            "subtotal": { "bsonType": "double", "minimum": 0 }
+          }
+        }
+      },
+      "total_estimate": { "bsonType": "double", "minimum": 0 },
+      "images_present": { "bsonType": "bool" }
+    }
+  }
+}

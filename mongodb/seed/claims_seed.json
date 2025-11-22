@@ -1,0 +1,2 @@
+{"claim_id":"C-20001","policy_id":"P-7001","vehicle_vin":"1N4AL3AP7JC123456","reported_at":{"$date":"2025-11-20T09:30:00Z"},"claimed_amount":4100.0,"suspicion_score":0.78,"status":"review"}
+{"claim_id":"C-20002","policy_id":"P-7002","vehicle_vin":"WAUZJAFM2EA123999","reported_at":{"$date":"2025-11-18T16:40:00Z"},"claimed_amount":950.0,"suspicion_score":0.12,"status":"open"}

@@ -1,0 +1,2 @@
+{"claim_id":"C-20001","incident_ts":{"$date":"2025-11-19T20:05:00Z"},"location":"Kuwait City - 4th Ring Rd","impact_side":"rear","severity":"moderate","narrative":"Rear-end collision at low speed.","parts_expected":["rear_bumper","tail_light_right"],"doc_quality_score":0.82}
+{"claim_id":"C-20002","incident_ts":{"$date":"2025-11-18T16:10:00Z"},"location":"Salmiya","impact_side":"front","severity":"minor","narrative":"Bumper scuff in parking.","parts_expected":["front_bumper"],"doc_quality_score":0.90}

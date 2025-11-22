@@ -1,0 +1,15 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["claim_id", "policy_id", "reported_at", "claimed_amount"],
+    "properties": {
+      "claim_id": { "bsonType": "string" },
+      "policy_id": { "bsonType": "string" },
+      "vehicle_vin": { "bsonType": "string" },
+      "reported_at": { "bsonType": "date" },
+      "claimed_amount": { "bsonType": "double", "minimum": 0 },
+      "suspicion_score": { "bsonType": "double", "minimum": 0, "maximum": 1 },
+      "status": { "enum": ["open","review","approved","rejected"] }
+    }
+  }
+}

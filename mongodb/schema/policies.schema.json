@@ -1,0 +1,15 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["policy_id", "product", "tenure_months", "premium"],
+    "properties": {
+      "policy_id": { "bsonType": "string" },
+      "product": { "bsonType": "string" },
+      "insured_id": { "bsonType": "string" },
+      "tenure_months": { "bsonType": "int", "minimum": 0 },
+      "premium": { "bsonType": "double", "minimum": 0 },
+      "vehicle_age_years": { "bsonType": "double", "minimum": 0 },
+      "past_claims_12m": { "bsonType": "int", "minimum": 0 }
+    }
+  }
+}

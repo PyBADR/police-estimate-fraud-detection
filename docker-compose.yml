@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # MongoDB for local development
+  mongodb:
+    image: mongo:7.0
+    container_name: fraud-detection-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: insurance_lab
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongodb/seed:/docker-entrypoint-initdb.d
+    networks:
+      - fraud-detection
+
+  # FastAPI Service
+  api:
+    build:
+      context: ./cursor
+      dockerfile: Dockerfile
+    container_name: fraud-detection-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://admin:password123@mongodb:27017/insurance_lab?authSource=admin
+      - MONGO_DB=insurance_lab
+    depends_on:
+      - mongodb
+    networks:
+      - fraud-detection
+
+  # Streamlit Dashboard
+  dashboard:
+    build:
+      context: ./streamlit
+      dockerfile: Dockerfile
+    container_name: fraud-detection-dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - MONGO_URI=mongodb://admin:password123@mongodb:27017/insurance_lab?authSource=admin
+      - MONGO_DB=insurance_lab
+    depends_on:
+      - mongodb
+    networks:
+      - fraud-detection
+
+volumes:
+  mongodb_data:
+
+networks:
+  fraud-detection:
+    driver: bridge
